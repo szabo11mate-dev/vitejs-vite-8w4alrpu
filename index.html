@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <meta name="theme-color" content="#0f172a">
+    <title>Viva Catalog Mega Live v16.0</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #0f766e;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text: #334155;
+            --text-dark: #0f172a;
+        }
+
+        @keyframes gradientBg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        html, body {
+            width: 100%; margin: 0; padding: 0;
+            background: linear-gradient(-45deg, #0f172a, #1e293b, #064e3b, #115e59);
+            background-size: 400% 400%;
+            animation: gradientBg 15s ease infinite;
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none; -webkit-user-select: none;
+            transition: background 0.5s ease;
+        }
+
+        body { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px 12px; box-sizing: border-box; min-height: 100vh; }
+        .web-wrapper { width: 100%; max-width: 600px; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); padding: 22px 18px; border-radius: 28px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.2); box-sizing: border-box; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 15px; background: rgba(255, 255, 255, 0.2); padding: 12px 18px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.25); }
+        h1 { margin: 0; font-size: 22px; color: #ffffff; font-weight: 800; }
+        h1 span { background: #0f766e; color: white; padding: 2px 8px; border-radius: 6px; font-size: 12px; margin-left: 6px; }
+
+        .sound-toggle { background: rgba(255,255,255,0.2); border: none; color: white; font-size: 18px; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; margin-right: 8px; display: flex; align-items: center; justify-content: center; }
+        .admin-open-btn { background-color: #0f766e; color: white; border: none; font-size: 20px; font-weight: bold; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        .tabs-nav { display: flex; width: 100%; background: rgba(255, 255, 255, 0.2); padding: 4px; border-radius: 16px; margin-bottom: 20px; border: 1px solid rgba(255, 255, 255, 0.25); }
+        .tab-btn { flex: 1; background: none; border: none; color: #cbd5e1; padding: 12px 4px; font-size: 13px; font-weight: 700; cursor: pointer; border-radius: 12px; text-align: center; }
+        .tab-btn.active { background: #0f766e; color: #ffffff; }
+
+        .tab-content { display: none; width: 100%; }
+        .tab-content.active { display: block; }
+        .section-title { color: #ffffff; font-size: 13px; font-weight: bold; margin: 0 0 12px 4px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .names-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; }
+        .name-card { background: white; padding: 20px 10px; border-radius: 22px; text-align: center; box-shadow: 0 10px 20px rgba(0,0,0,0.15); font-size: 18px; font-weight: 700; color: var(--text-dark); cursor: pointer; border-bottom: 5px solid #0f766e; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        
+        .avatar-holder { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #f1f5f9; font-size: 36px; overflow: hidden; border: 2px solid #0f766e; object-fit: cover; }
+        .avatar-holder img { width: 100%; height: 100%; object-fit: cover; }
+
+        .leaderboard-container { width: 100%; background: rgba(255, 255, 255, 0.2); border-radius: 20px; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.25); margin-bottom: 15px; }
+        .leaderboard-item { display: flex; align-items: center; justify-content: space-between; background: white; padding: 12px 14px; border-radius: 14px; margin-bottom: 8px; color: #0f172a; }
+        .leaderboard-left { display: flex; align-items: center; gap: 8px; }
+        .rank-number { font-size: 13px; font-weight: 800; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #e2e8f0; }
+        .rank-1 .rank-number { background: #eab308; }
+        .leaderboard-name { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+        .leaderboard-score { font-size: 16px; font-weight: 800; color: #0f766e; text-align: right; }
+
+        .rules-container { width: 100%; display: flex; flex-direction: column; gap: 12px; max-height: 65vh; overflow-y: auto; }
+        .rules-card { background: rgba(255, 255, 255, 0.92); border-radius: 20px; padding: 16px; border: 1px solid rgba(255, 255, 255, 1); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .rules-card h3 { margin: 0 0 12px 0; color: #0f766e; font-size: 15px; font-weight: 800; border-bottom: 2px solid rgba(15, 118, 110, 0.1); padding-bottom: 4px; }
+        .rules-table { width: 100%; border-collapse: collapse; }
+        .rules-table td { padding: 7px 4px; font-size: 13px; font-weight: 600; border-bottom: 1px solid rgba(0,0,0,0.05); color: var(--text-dark); }
+        .points-plus { color: #16a34a; font-weight: bold; float: right; }
+        .points-minus { color: #dc2626; font-weight: bold; float: right; }
+        .points-neutral { color: #64748b; font-weight: bold; float: right; }
+
+        .shop-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+        .shop-item { background: white; border-radius: 14px; padding: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.04); }
+        .shop-info h4 { margin: 0; font-size: 15px; color: var(--text-dark); }
+        .shop-info p { margin: 2px 0 0 0; font-size: 12px; color: #0f766e; font-weight: bold; }
+
+        .private-screen { display: none; width: 100%; background: rgba(255, 255, 255, 0.94); padding: 22px 16px; border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); text-align: center; }
+        .private-name { font-size: 24px; font-weight: 800; color: var(--text-dark); display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .private-score { font-size: 55px; font-weight: 900; color: var(--accent); margin-bottom: 15px; line-height: 1; }
+
+        .btn-change-avatar { background: #e2e8f0; border: 1px solid #cbd5e1; font-size: 11px; padding: 4px 8px; border-radius: 8px; font-weight: bold; cursor: pointer; color: #475569; display: inline-flex; align-items: center; gap: 2px; }
+
+        .template-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
+        .btn-template { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-size: 12px; padding: 8px; border-radius: 10px; font-weight: 600; cursor: pointer; text-align: center; }
+
+        .log-section { margin-top: 20px; text-align: left; border-top: 2px solid #e2e8f0; padding-top: 12px; }
+        .log-title { font-size: 14px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px; }
+        .log-container { max-height: 140px; overflow-y: auto; background: white; border-radius: 12px; padding: 10px; border: 1px solid #e2e8f0; margin-top: 8px; }
+        .log-item { font-size: 12px; padding: 5px 2px; border-bottom: 1px solid #f1f5f9; color: var(--text); }
+        .log-date { font-weight: bold; color: var(--accent); font-size: 11px; }
+
+        .quick-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; width: 100%; }
+        .btn-quick { background: #f1f5f9; color: var(--text-dark); font-size: 11px; padding: 6px; border-radius: 8px; border: 1px solid #cbd5e1; font-weight: 600; cursor: pointer; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 2000; padding: 12px; }
+        .custom-popup { background: white; padding: 22px 18px; border-radius: 22px; max-width: 360px; width: 100%; text-align: center; }
+        .admin-modal { background: white; padding: 18px 12px; border-radius: 22px; max-width: 500px; width: 100%; max-height: 85vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; margin-bottom: 10px; }
+        .modal-header h2 { margin: 0; font-size: 17px; color: var(--text-dark); }
+        .close-modal-btn { background: #f1f5f9; border: none; font-size: 12px; font-weight: bold; padding: 6px 10px; border-radius: 8px; }
+
+        .admin-row { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 2px solid #e2e8f0; gap: 6px; }
+        .admin-row-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+        .admin-name { font-size: 15px; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 6px; }
+        .admin-score-val { font-size: 15px; font-weight: 800; color: var(--accent); }
+
+        .input-field { padding: 10px; font-size: 15px; width: 100%; border: 2px solid #e2e8f0; border-radius: 12px; outline: none; box-sizing: border-box; background-color: #ffffff; }
+        .btn { border: none; padding: 12px 14px; font-weight: bold; border-radius: 12px; cursor: pointer; color: white; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-add { background-color: #10b981; } .btn-minus { background-color: #ef4444; }
+        .btn-back { background-color: var(--primary); margin-top: 12px; width: 100%; padding: 12px; }
+        .btn-tab-exit { background: #0f766e; width: 100%; padding: 12px; color: #ffffff; margin-top: 10px; }
+        .btn-popup { background-color: var(--accent); width: 100%; margin-top: 8px; padding: 12px; }
+        .btn-popup-cancel { background-color: #94a3b8; width: 100%; margin-top: 6px; padding: 8px; }
+        .btn-req { background-color: #3b82f6; width: 100%; margin-top: 4px; }
+        .btn-buy { background-color: #0f766e; padding: 6px 10px; font-size: 12px; }
+        .btn-danger { background-color: #b91c1c; width: 100%; margin-top: 15px; padding: 12px; }
+        
+        .admin-req-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px; border-radius: 14px; margin-bottom: 12px; text-align: left; }
+        .admin-req-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; border-bottom: 1px solid #dbeafe; font-size: 12px; }
+        .avatar-selector-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
+        .avatar-opt { font-size: 26px; cursor: pointer; padding: 4px; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; justify-content: center; align-items: center; }
+
+        .admin-pwd-zone { background: #f8fafc; padding: 10px; border-radius: 14px; border: 1px solid #e2e8f0; margin-bottom: 12px; text-align: left; }
+        .upload-choice-btn { background: #cbd5e1; color: var(--text-dark); font-weight: bold; border-radius: 10px; padding: 8px; font-size: 12px; cursor: pointer; border: 1px solid #94a3b8; margin: 4px 0; width: 100%; display: block; text-align: center; }
+        .bg-change-btn { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); color: white; padding: 6px 12px; border-radius: 10px; font-size: 11px; font-weight: bold; cursor: pointer; margin-bottom: 10px; align-self: flex-start; }
+    </style>
+</head>
+<body>
+
+    <input type="file" id="hidden-file-input" accept="image/*" style="display:none;" onchange="handleFileChosen(event)">
+    <input type="file" id="hidden-camera-input" accept="image/*" capture="user" style="display:none;" onchange="handleFileChosen(event)">
+
+    <div class="web-wrapper">
+        <div id="main-page" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+            <div class="header">
+                <h1>Viva Catalog <span>v16 Live</span></h1>
+                <div style="display:flex; align-items:center;">
+                    <button id="sound-btn" class="sound-toggle" onclick="toggleSound()">🔊</button>
+                    <button class="admin-open-btn" onclick="triggerAdminFlow()">X</button>
+                </div>
+            </div>
+
+            <button class="bg-change-btn" onclick="changeGlobalBackground()">🖼️ Háttérkép változtatása</button>
+
+            <div class="tabs-nav">
+                <button id="tab-btn-profiles" class="tab-btn active" onclick="switchTab('profiles')">Profilok</button>
+                <button id="tab-btn-leaderboard" class="tab-btn" onclick="switchTab('leaderboard')">Ranglista</button>
+                <button id="tab-btn-rules" class="tab-btn" onclick="switchTab('rules')">Szabályzat</button>
+            </div>
+
+            <div id="content-profiles" class="tab-content active">
+                <div class="section-title">Válassz nevet:</div>
+                <div class="names-grid" id="profiles-display-grid"></div>
+            </div>
+
+            <div id="content-leaderboard" class="tab-content">
+                <div class="section-title">Ranglista & Havi Kupák</div>
+                <div id="leaderboard" class="leaderboard-container"></div>
+                <button class="btn btn-tab-exit" onclick="switchTab('profiles')">← Vissza</button>
+            </div>
+
+            <div id="content-rules" class="tab-content">
+                <div class="section-title">Hivatalos Szabályzat</div>
+                <div class="rules-container">
+                    
+                    <div class="rules-card" style="margin-bottom:10px;">
+                        <h3>🎓 Osztályzatok Értéke</h3>
+                        <table class="rules-table">
+                            <tr><td>10-es kártya / osztályzat <span class="points-plus">+30 pont</span></td></tr>
+                            <tr><td>9-es kártya / osztályzat <span class="points-plus">+20 pont</span></td></tr>
+                            <tr><td>8-as kártya / osztályzat <span class="points-plus">+10 pont</span></td></tr>
+                            <tr><td>7-es kártya / osztályzat <span class="points-neutral">0 pont</span></td></tr>
+                            <tr><td>6-os kártya / osztályzat <span class="points-minus">-10 pont</span></td></tr>
+                            <tr><td>5-ös kártya / osztályzat <span class="points-minus">-20 pont</span></td></tr>
+                            <tr><td>4-es kártya / osztályzat <span class="points-minus">-30 pont</span></td></tr>
+                            <tr><td>3-as kártya / osztályzat <span class="points-minus">-40 pont</span></td></tr>
+                            <tr><td>2-es kártya / osztályzat <span class="points-minus">-50 pont</span></td></tr>
+                        </table>
+                    </div>
+
+                    <div class="rules-card" style="margin-bottom:10px;">
+                        <h3>📋 Feladatok és Gyakorlások</h3>
+                        <table class="rules-table">
+                            <tr><td>Aranymondás (ha meg van tanulva) <span class="points-plus">+50 pont</span></td></tr>
+                            <tr><td>Aranymondás (ha NINCS megtanulva) <span class="points-minus">-25 pont</span></td></tr>
+                            <tr><td>Gyakorlás (zongora, hangszer, stb.) <span class="points-plus">+25 pont / óra</span></td></tr>
+                            <tr><td>Takarítás, fűnyírás, stb. <span class="points-plus">+30 pont</span></td></tr>
+                            <tr><td>Rend van a szobában <span class="points-plus">+20 pont</span></td></tr>
+                            <tr><td>Nincs rend a szobában <span class="points-minus">-10 pont</span></td></tr>
+                            <tr><td>Van házi feladat / kész <span class="points-plus">+20 pont</span></td></tr>
+                            <tr><td>Nincs kész a házi feladat <span class="points-minus">-10 pont</span></td></tr>
+                        </table>
+                    </div>
+
+                    <div class="rules-card" style="margin-bottom:10px;">
+                        <h3>⚠️ Büntetések / Levonások</h3>
+                        <table class="rules-table">
+                            <tr><td>Erkélyre menetel <span class="points-minus">-50 pont</span></td></tr>
+                            <tr><td>Egy hetes kirándulás <span class="points-minus">-50 pont / nap</span></td></tr>
+                        </table>
+                    </div>
+
+                    <div class="rules-card">
+                        <h3>🛒 Bolt Árai</h3>
+                        <table class="rules-table">
+                            <tr><td>1 óra játékidő <span class="points-minus">-50 pont</span></td></tr>
+                        </table>
+                    </div>
+
+                </div>
+                <button class="btn btn-tab-exit" onclick="switchTab('profiles')">← Vissza</button>
+            </div>
+        </div>
+
+        <div id="private-screen" class="private-screen">
+            <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:5px;">
+                <div id="p-avatar-box"></div>
+                <div>
+                    <div id="p-name" class="private-name">Név</div>
+                    <button class="btn-change-avatar" onclick="openAvatarPopup(currentLoggedInUser)">📸 Módosítás</button>
+                </div>
+            </div>
+            <div id="p-score" class="private-score">0</div>
+            <div id="p-monthly" style="font-size:12px; margin-top:-10px; margin-bottom:15px; color:#64748b; font-weight:700;">Ebben a hónapban: 0 pont</div>
+            
+            <div class="tabs-nav" style="background: #f1f5f9; padding: 2px; margin-bottom: 15px;">
+                <button id="sub-btn-log" class="tab-btn active" onclick="switchSubTab('log')">Napló & Kérés</button>
+                <button id="sub-btn-shop" class="tab-btn" onclick="switchSubTab('shop')">Kuponbolt 🛒</button>
+                <button id="sub-btn-gift" class="tab-btn" onclick="switchSubTab('gift')">Ajándék 🎁</button>
+            </div>
+
+            <div id="sub-content-log">
+                <div style="display: flex; gap: 8px;">
+                    <input type="number" id="user-minus-val" class="input-field" placeholder="Levonás magamtól" style="text-align: center;" pattern="[0-9]*" inputmode="numeric">
+                    <button class="btn btn-minus" onclick="userSubtract()">Levonás</button>
+                </div>
+
+                <div class="log-section">
+                    <div class="log-title">Gyors feladat-sablonok:</div>
+                    <div class="template-grid">
+                        <button class="btn-template" onclick="fillTemplate('Megcsináltam a zongora gyakorlást 🎹')">Zongora gyakorlás</button>
+                        <button class="btn-template" onclick="fillTemplate('Kész az összes házi feladatom 📝')">Házi feladat kész</button>
+                        <button class="btn-template" onclick="fillTemplate('Gyönyörű rendet raktam a szobámban ✨')">Szobarend megvan</button>
+                        <button class="btn-template" style="background:#fef2f2; color:#b91c1c; border-color:#fecaca;" onclick="fillTemplate('Megtanultam az aranymondást 📖')">Aranymondás megvan</button>
+                    </div>
+
+                    <input type="text" id="user-log-text" class="input-field" placeholder="Vagy írd ide egyedileg...">
+                    <button class="btn btn-req" onclick="sendParentRequest()">Pont Igénylése a Szülőktől ✉️</button>
+                    <button class="btn" style="background-color: var(--accent); width:100%; margin-top:5px; color:white;" onclick="addUserLog()">Csak sima jegyzet mentése</button>
+                    
+                    <div class="log-title" style="margin-top: 15px;">Naplód:</div>
+                    <div id="user-log-container" class="log-container"></div>
+                </div>
+            </div>
+
+            <div id="sub-content-shop" style="display: none;">
+                <div class="shop-grid">
+                    <div class="shop-item"><div class="shop-info"><h4>1 óra játék</h4><p>50 pont</p></div><button class="btn btn-buy" onclick="buyItem('1 óra játék', 50)">Megveszem</button></div>
+                </div>
+            </div>
+
+            <div id="sub-content-gift" style="display: none;">
+                <div class="log-title" style="text-align:center;">Küldj pontot a testvérednek:</div>
+                <select id="gift-target" class="input-field" style="margin-bottom:8px; font-weight:bold;"></select>
+                <input type="number" id="gift-amount" class="input-field" placeholder="Pontok összege" style="text-align:center; margin-bottom:8px;">
+                <button class="btn btn-add" style="width:100%;" onclick="sendGiftPoints()">Pontok Átküldése 🎁</button>
+            </div>
+            
+            <button class="btn btn-back" onclick="goBackToMain()">← Vissza a főoldalra</button>
+        </div>
+    </div>
+
+    <div id="custom-popup-overlay" class="modal-overlay">
+        <div class="custom-popup">
+            <div id="popup-title" style="font-size: 18px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px;">Cím</div>
+            <div id="popup-text" style="font-size: 13px; margin-bottom: 12px; color:#475569;">Leírás.</div>
+            <input type="password" id="popup-input" class="input-field" style="text-align: center; margin-bottom: 12px;">
+            <button id="popup-submit-btn" class="btn btn-popup">Megerősítés</button>
+            <button class="btn btn-popup-cancel" onclick="closeCustomPopup()">Mégse</button>
+        </div>
+    </div>
+
+    <div id="avatar-popup-overlay" class="modal-overlay">
+        <div class="custom-popup" style="max-width: 400px;">
+            <div style="font-size: 18px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px;">Válassz profilképet! 📸</div>
+            <button class="upload-choice-btn" onclick="document.getElementById('hidden-file-input').click()">📁 Kép feltöltése galériából</button>
+            <button class="upload-choice-btn" style="background:#e0f2fe; border-color:#7dd3fc;" onclick="document.getElementById('hidden-camera-input').click()">📸 Fénykép készítése most</button>
+            <div id="avatar-selector-zone" class="avatar-selector-grid"></div>
+            <button class="btn btn-popup-cancel" style="margin-top:12px;" onclick="closeAvatarPopup()">Mégse</button>
+        </div>
+    </div>
+
+    <div id="admin-modal-overlay" class="modal-overlay">
+        <div class="admin-modal">
+            <div class="modal-header">
+                <h2>Szülői Kezelőpult</h2>
+                <button class="close-modal-btn" onclick="closeAdmin()">Bezárás X</button>
+            </div>
+
+            <div class="admin-pwd-zone">
+                <span style="font-size:12px; font-weight:700; color:var(--text-dark);">🔒 Szülői Belépőkód módosítása:</span>
+                <div style="display:flex; gap:6px; margin-top:4px;">
+                    <input type="text" id="admin-new-pin-input" class="input-field" placeholder="Új szülői kód" style="padding:6px; font-size:13px;">
+                    <button class="btn btn-add" style="padding:6px 12px; font-size:12px; white-space:nowrap;" onclick="changeAdminPin()">Módosít</button>
+                </div>
+            </div>
+
+            <div class="log-title" style="color: #3b82f6;">Gyerekek pontigénylései:</div>
+            <div id="admin-req-box" class="admin-req-box">Nincs elintézetlen kérés.</div>
+            
+            <div id="admin-players-container"></div>
+            <button class="btn btn-danger" onclick="resetAllData()">⚠️ Minden adat törlése</button>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "viva_mega_sync_v16_local_cloud";
+        const avatars = ["🐱", "🐶", "🦊", "🦁", "🦄", "🐼", "🐨", "🐸", "🚀", "🎮"];
+        const backgroundGradients = [
+            "linear-gradient(-45deg, #0f172a, #1e293b, #064e3b, #115e59)",
+            "linear-gradient(-45deg, #1e1b4b, #311042, #4c1d95, #1e1b4b)",
+            "linear-gradient(-45deg, #020617, #0f172a, #1e1b4b, #0f172a)"
+        ];
+
+        const defaultData = {
+            database: {
+                rahel: { displayName: "Ráhel", score: 0, monthlyScore: 0, avatar: "🐱", isCustomImg: false, pin: "", logs: [] },
+                abi: { displayName: "Abi", score: 0, monthlyScore: 0, avatar: "🐶", isCustomImg: false, pin: "", logs: [] },
+                mate: { displayName: "Máté", score: 0, monthlyScore: 0, avatar: "🦊", isCustomImg: false, pin: "", logs: [] },
+                napsi: { displayName: "Napsi", score: 0, monthlyScore: 0, avatar: "🦁", isCustomImg: false, pin: "", logs: [] }
+            },
+            adminPin: "",
+            parentRequests: [],
+            soundEnabled: true,
+            bgIndex: 0
+        };
+
+        // ÚJ HIVATALOS OSZTÁLYZAT ÉRTÉKEK
+        const gradeValues = { "10": 30, "9": 20, "8": 10, "7": 0, "6": -10, "5": -20, "4": -30, "3": -40, "2": -50 };
+        let appState = JSON.parse(JSON.stringify(defaultData));
+        let currentLoggedInUser = "";
+        let activePopupCallback = null;
+        let activeAvatarUserKey = ""; 
+
+        function playBeep(type) {
+            if (!appState.soundEnabled) return;
+            try {
+                let context = new (window.AudioContext || window.webkitAudioContext)();
+                let osc = context.createOscillator();
+                let gain = context.createGain();
+                osc.connect(gain); gain.connect(context.destination);
+                if (type === 'success') {
+                    osc.frequency.setValueAtTime(523.25, context.currentTime);
+                    gain.gain.setValueAtTime(0.1, context.currentTime);
+                    osc.start(); osc.stop(context.currentTime + 0.2);
+                }
+            } catch(e){}
+        }
+
+        function toggleSound() {
+            appState.soundEnabled = !appState.soundEnabled;
+            document.getElementById("sound-btn").innerText = appState.soundEnabled ? "🔊" : "🔇";
+            saveAppState();
+        }
+
+        function changeGlobalBackground() {
+            appState.bgIndex = (appState.bgIndex + 1) % backgroundGradients.length;
+            document.body.style.background = backgroundGradients[appState.bgIndex];
+            saveAppState();
+        }
+
+        async function loadAppState() {
+            let local = localStorage.getItem(STORAGE_KEY);
+            if (local) {
+                let parsed = JSON.parse(local);
+                if (parsed && parsed.database) appState = parsed;
+            }
+            try {
+                let cloudResponse = await fetch(`https://api.apiify.com/v1/kv/viva_v16_ultimate_backup_store`).then(r => r.json());
+                if (cloudResponse && cloudResponse.database) {
+                    appState = cloudResponse;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                }
+            } catch(e) {}
+            
+            if (appState.bgIndex !== undefined) {
+                document.body.style.background = backgroundGradients[appState.bgIndex];
+            }
+            renderProfilesGrid();
+            renderLeaderboard();
+            updateUI();
+        }
+
+        async function saveAppState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            renderLeaderboard();
+            renderProfilesGrid();
+            updateUI();
+            try {
+                await fetch(`https://api.apiify.com/v1/kv/viva_v16_ultimate_backup_store`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(appState)
+                });
+            } catch(e) {}
+        }
+
+        function getAvatarHtml(u) {
+            if (u.isCustomImg && u.avatar.startsWith("data:image")) {
+                return `<div class="avatar-holder"><img src="${u.avatar}"></div>`;
+            } else {
+                return `<div class="avatar-holder">${u.avatar || '🐱'}</div>`;
+            }
+        }
+
+        function renderProfilesGrid() {
+            let grid = document.getElementById("profiles-display-grid");
+            if (!grid) return;
+            grid.innerHTML = "";
+            for (let k in appState.database) {
+                let u = appState.database[k];
+                grid.innerHTML += `
+                    <div class="name-card" onclick="triggerUserFlow('${k}')">
+                        ${getAvatarHtml(u)}
+                        <div>${u.displayName}</div>
+                    </div>`;
+            }
+        }
+
+        function updateUI() {
+            if (currentLoggedInUser && appState.database[currentLoggedInUser]) {
+                let u = appState.database[currentLoggedInUser];
+                document.getElementById("p-score").innerText = u.score;
+                document.getElementById("p-monthly").innerText = `Ebben a hónapban gyűjtött: ${u.monthlyScore || 0} pont`;
+                document.getElementById("p-avatar-box").innerHTML = getAvatarHtml(u);
+                renderUserLogs();
+                
+                let select = document.getElementById("gift-target");
+                select.innerHTML = "";
+                for (let k in appState.database) {
+                    if (k !== currentLoggedInUser) {
+                        select.innerHTML += `<option value="${k}">${appState.database[k].displayName}</option>`;
+                    }
+                }
+            }
+            if (document.getElementById("admin-modal-overlay").style.display === "flex") {
+                renderAdminPanel();
+                renderAdminRequests();
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('#main-page .tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('#main-page .tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`content-${tabName}`).classList.add('active');
+            document.getElementById(`tab-btn-${tabName}`).classList.add('active');
+        }
+
+        function switchSubTab(subName) {
+            document.getElementById('sub-content-log').style.display = 'none';
+            document.getElementById('sub-content-shop').style.display = 'none';
+            document.getElementById('sub-content-gift').style.display = 'none';
+            document.getElementById('sub-btn-log').classList.remove('active');
+            document.getElementById('sub-btn-shop').classList.remove('active');
+            document.getElementById('sub-btn-gift').classList.remove('active');
+            document.getElementById(`sub-content-${subName}`).style.display = 'block';
+            document.getElementById(`sub-btn-${subName}`).classList.add('active');
+        }
+
+        function openCustomPopup(title, text, isPassword, callback) {
+            document.getElementById("popup-title").innerText = title;
+            document.getElementById("popup-text").innerText = text;
+            let input = document.getElementById("popup-input");
+            input.value = ""; 
+            input.type = isPassword ? "password" : "text";
+            document.getElementById("custom-popup-overlay").style.display = "flex";
+            activePopupCallback = callback;
+        }
+
+        function closeCustomPopup() { document.getElementById("custom-popup-overlay").style.display = "none"; }
+
+        document.getElementById("popup-submit-btn").onclick = function() {
+            let val = document.getElementById("popup-input").value;
+            if (activePopupCallback) activePopupCallback(val);
+            closeCustomPopup();
+        };
+
+        function openAvatarPopup(userKey) {
+            activeAvatarUserKey = userKey;
+            let zone = document.getElementById("avatar-selector-zone");
+            zone.innerHTML = "";
+            avatars.forEach(av => {
+                zone.innerHTML += `<div class="avatar-opt" onclick="selectEmojiAvatar('${av}')">${av}</div>`;
+            });
+            document.getElementById("avatar-popup-overlay").style.display = "flex";
+        }
+
+        function closeAvatarPopup() { document.getElementById("avatar-popup-overlay").style.display = "none"; }
+
+        function selectEmojiAvatar(emoji) {
+            let u = appState.database[activeAvatarUserKey];
+            u.avatar = emoji; u.isCustomImg = false;
+            closeAvatarPopup(); saveAppState();
+        }
+
+        function handleFileChosen(event) {
+            let file = event.target.files[0]; if (!file) return;
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                let u = appState.database[activeAvatarUserKey];
+                u.avatar = e.target.result; u.isCustomImg = true;
+                closeAvatarPopup(); saveAppState();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderLeaderboard() {
+            let container = document.getElementById("leaderboard"); if (!container) return;
+            let arr = [];
+            for (let k in appState.database) arr.push({ key: k, dName: appState.database[k].displayName, score: appState.database[k].score, mScore: appState.database[k].monthlyScore || 0, uObj: appState.database[k] });
+            arr.sort((a, b) => b.score - a.score);
+            container.innerHTML = "";
+            arr.forEach((u, i) => {
+                container.innerHTML += `
+                    <div class="leaderboard-item ${i === 0 ? 'rank-1' : ''}">
+                        <div class="leaderboard-left">
+                            <div class="rank-number">${i+1}</div>
+                            <div style="transform: scale(0.7); margin-left:-8px; margin-right:-8px;">${getAvatarHtml(u.uObj)}</div>
+                            <div class="leaderboard-name">${u.dName}</div>
+                        </div>
+                        <div class="leaderboard-score">
+                            <div>${u.score} pont</div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function triggerUserFlow(username) {
+            let user = appState.database[username];
+            if (!user.pin || user.pin.trim() === "") {
+                openCustomPopup(`Szia ${user.displayName}!`, "Hozz létre egy SAJÁT, privát belépő jelszót:", false, function(pin) {
+                    if (pin && pin.trim() !== "") {
+                        user.pin = pin.trim();
+                        enterUserDashboard(username);
+                    }
+                });
+            } else {
+                openCustomPopup(`Belépés`, `Írd be a SAJÁT jelszavad, ${user.displayName}:`, true, function(pin) {
+                    if (pin === user.pin) {
+                        enterUserDashboard(username);
+                    } else alert("Hibás jelszó!");
+                });
+            }
+        }
+
+        function enterUserDashboard(username) {
+            currentLoggedInUser = username;
+            document.getElementById("main-page").style.display = "none";
+            document.getElementById("private-screen").style.display = "block";
+            document.getElementById("p-name").innerText = appState.database[username].displayName;
+            updateUI();
+            confetti({ particleCount: 35, spread: 60 });
+        }
+
+        function getTimestamp() {
+            let n = new Date();
+            return `${n.getFullYear()}.${String(n.getMonth()+1).padStart(2,'0')}.${String(n.getDate()).padStart(2,'0')} ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+        }
+
+        function fillTemplate(text) { document.getElementById("user-log-text").value = text; }
+
+        function addUserLog() {
+            let input = document.getElementById("user-log-text");
+            let txt = input.value.trim(); if (!txt) return;
+            if (!appState.database[currentLoggedInUser].logs) appState.database[currentLoggedInUser].logs = [];
+            appState.database[currentLoggedInUser].logs.unshift({ date: getTimestamp(), message: `📝 Jegyzet: ${txt}` });
+            input.value = ""; saveAppState();
+            alert("Jegyzet elmentve!");
+        }
+
+        function sendParentRequest() {
+            let input = document.getElementById("user-log-text");
+            let txt = input.value.trim(); if (!txt) return;
+            if (!appState.parentRequests) appState.parentRequests = [];
+            appState.parentRequests.push({ id: Date.now(), user: currentLoggedInUser, displayName: appState.database[currentLoggedInUser].displayName, message: txt, date: getTimestamp() });
+            if (!appState.database[currentLoggedInUser].logs) appState.database[currentLoggedInUser].logs = [];
+            appState.database[currentLoggedInUser].logs.unshift({ date: getTimestamp(), message: `⏳ Elbírálásra küldve szülőknek: "${txt}"` });
+            input.value = ""; saveAppState();
+            alert("Kérés elküldve a szülőknek!");
+        }
+
+        function sendGiftPoints() {
+            let amt = parseInt(document.getElementById("gift-amount").value);
+            let target = document.getElementById("gift-target").value;
+            let me = appState.database[currentLoggedInUser];
+            if(isNaN(amt) || amt <= 0 || me.score < amt) { alert("Nincs ennyi pontod vagy hibás összeg!"); return; }
+            me.score -= amt;
+            appState.database[target].score += amt;
+            me.logs.unshift({ date: getTimestamp(), message: `🎁 Ajándékot küldtél: ${appState.database[target].displayName} (-${amt} pont)` });
+            appState.database[target].logs.unshift({ date: getTimestamp(), message: `🎁 Ajándékot kaptál tőle: ${me.displayName} (+${amt} pont)` });
+            document.getElementById("gift-amount").value = ""; saveAppState();
+            alert("Sikeres ajándékozás!");
+        }
+
+        function renderUserLogs() {
+            let container = document.getElementById("user-log-container"); container.innerHTML = "";
+            let logs = appState.database[currentLoggedInUser].logs || [];
+            if (!logs.length) { container.innerHTML = "<div class='log-item'>Nincs bejegyzés.</div>"; return; }
+            logs.forEach(l => { container.innerHTML += `<div class='log-item'><span class='log-date'>[${l.date}]</span> ${l.message}</div>`; });
+        }
+
+        function userSubtract() {
+            let input = document.getElementById("user-minus-val"); let v = parseInt(input.value);
+            if (isNaN(v) || v <= 0) return;
+            appState.database[currentLoggedInUser].score -= v;
+            if (appState.database[currentLoggedInUser].score < 0) appState.database[currentLoggedInUser].score = 0;
+            appState.database[currentLoggedInUser].logs.unshift({ date: getTimestamp(), message: `Levont magától: -${v} pont` });
+            input.value = ""; saveAppState();
+        }
+
+        function buyItem(name, cost) {
+            let u = appState.database[currentLoggedInUser];
+            if (u.score < cost) { alert("Nincs elég pontod!"); return; }
+            if (confirm(`Megveszed ezt a kupont: ${name} (${cost} pont)?`)) {
+                u.score -= cost;
+                u.logs.unshift({ date: getTimestamp(), message: `🛒 KUPON VÁSÁROLVA: ${name} (-${cost} pont)` });
+                saveAppState();
+            }
+        }
+
+        function goBackToMain() { currentLoggedInUser = ""; document.getElementById("private-screen").style.display = "none"; document.getElementById("main-page").style.display = "flex"; }
+
+        function triggerAdminFlow() {
+            if (!appState.adminPin) {
+                openCustomPopup("Első szülői beállítás", "Hozz létre egy szülői jelszót:", false, function(pin) {
+                    if (pin) { appState.adminPin = pin.trim(); saveAppState(); }
+                });
+            } else {
+                openCustomPopup("Szülői belépés", "Írd be a szülői közös jelszót:", true, function(pin) {
+                    if (pin === appState.adminPin) {
+                        document.getElementById("admin-modal-overlay").style.display = "flex";
+                        updateUI();
+                    } else alert("Hibás kód!");
+                });
+            }
+        }
+
+        function closeAdmin() { document.getElementById("admin-modal-overlay").style.display = "none"; }
+
+        function changeAdminPin() {
+            let newPin = document.getElementById("admin-new-pin-input").value.trim();
+            if (!newPin) return; appState.adminPin = newPin;
+            document.getElementById("admin-new-pin-input").value = ""; saveAppState();
+            alert("Szülői jelszó megváltoztatva!");
+        }
+
+        function renderAdminPanel() {
+            let container = document.getElementById("admin-players-container"); container.innerHTML = "";
+            for (let key in appState.database) {
+                let u = appState.database[key];
+                container.innerHTML += `
+                    <div class="admin-row">
+                        <div class="admin-row-top">
+                            <div class="admin-name">
+                                <div style="transform: scale(0.6); margin:-15px;">${getAvatarHtml(u)}</div>
+                                <span>${u.displayName}</span>
+                            </div>
+                            <div class="admin-score-val">${u.score}p</div>
+                            <input type="number" id="adm-input-${key}" class="input-field" placeholder="0" style="width:65px; padding:6px;">
+                            <button class="btn btn-add" style="padding:6px 10px;" onclick="adminModify('${key}', 'add')">+</button>
+                            <button class="btn btn-minus" style="padding:6px 10px;" onclick="adminModify('${key}', 'minus')">-</button>
+                        </div>
+                        <div style="display:flex; gap:6px; align-items:center; margin-top:2px; justify-content:space-between;">
+                            <div style="display:flex; gap:4px; align-items:center; width: 100%;">
+                                <select id="adm-grade-${key}" class="input-field" style="padding:4px; font-size:12px; width:120px;">
+                                    <option value="10">10-es (+30)</option><option value="9">9-es (+20)</option><option value="8">8-as (+10)</option>
+                                    <option value="7">7-es (0)</option><option value="6">6-os (-10)</option><option value="5">5-ös (-20)</option>
+                                    <option value="4">4-es (-30)</option><option value="3">3-as (-40)</option><option value="2">2-es (-50)</option>
+                                </select>
+                                <button class="btn btn-add" style="padding:4px 8px; font-size:11px;" onclick="adminAddGradeWithDesc('${key}')">Mentés</button>
+                            </div>
+                            <button class="btn" style="background:#0f766e; padding:4px 8px; font-size:11px;" onclick="openAvatarPopup('${key}')">📸 Kép</button>
+                        </div>
+                        <div class="quick-actions-grid">
+                            <button class="btn-quick" onclick="adminQuickScoreWithDesc('${key}', 25, 'Gyakorlás 1 óra')">+25 Gyak</button>
+                            <button class="btn-quick" onclick="adminQuickScoreWithDesc('${key}', 30, 'Takarítás/Fűnyírás')">+30 Takar</button>
+                            <button class="btn-quick" onclick="adminQuickScoreWithDesc('${key}', 20, 'Rend van')">+20 Rend</button>
+                            <button class="btn-quick" onclick="adminQuickScoreWithDesc('${key}', -10, 'Nincs rend')">-10 Nincs Rend</button>
+                            <button class="btn-quick" onclick="adminQuickScoreWithDesc('${key}', 20, 'Van házi')">+20 Házi</button>
+                            <button class="btn-quick" onclick="adminQuickScoreWithDesc('${key}', -10, 'Nincs házi')">-10 Nincs Házi</button>
+                            <button class="btn-quick" onclick="adminQuickScoreWithDesc('${key}', 50, 'Aranymondás tudva')">+50 Aranym.</button>
+                            <button class="btn-quick" onclick="adminQuickScoreWithDesc('${key}', -25, 'Aranymondás hiány')">-25 Aranym.</button>
+                            <button class="btn-quick" style="background:#fee2e2; color:#b91c1c;" onclick="adminQuickScoreWithDesc('${key}', -50, 'Erkélyre menetel')">-50 Erkély</button>
+                            <button class="btn-quick" style="background:#fee2e2; color:#b91c1c;" onclick="adminQuickScoreWithDesc('${key}', -50, 'Kirándulás büntetés')">-50 Kiránd.</button>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        function renderAdminRequests() {
+            let box = document.getElementById("admin-req-box"); let reqs = appState.parentRequests || [];
+            if (!reqs.length) { box.innerHTML = "Nincs elintézetlen kérés."; return; }
+            box.innerHTML = "";
+            reqs.forEach(r => {
+                box.innerHTML += `
+                    <div class="admin-req-item" style="flex-direction:column; align-items:flex-start; gap:4px; background:white; padding:8px; border-radius:10px; margin-bottom:6px;">
+                        <div><strong>${r.displayName}</strong>: "${r.message}"</div>
+                        <div style="display:flex; gap:6px; width:100%; justify-content:flex-end;">
+                            <button class="btn btn-add" style="padding:4px 12px; font-size:11px;" onclick="approveRequest(${r.id})">OK</button>
+                            <button class="btn btn-minus" style="padding:4px 8px; font-size:11px;" onclick="rejectRequest(${r.id})">X</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function approveRequest(id) {
+            let idx = appState.parentRequests.findIndex(r => r.id === id); if (idx === -1) return;
+            let r = appState.parentRequests[idx];
+            openCustomPopup("Hány pontot adsz erre?", `Feladat: "${r.message}"`, false, function(pts) {
+                let v = parseInt(pts); if (isNaN(v)) return;
+                appState.database[r.user].score += v;
+                if (!appState.database[r.user].monthlyScore) appState.database[r.user].monthlyScore = 0;
+                if (v > 0) appState.database[r.user].monthlyScore += v;
+                appState.database[r.user].logs.unshift({ date: getTimestamp(), message: `✔️ SZÜLŐ JÓVÁHAGYTA: "${r.message}" (+${v} pont)` });
+                appState.parentRequests.splice(idx, 1); playBeep('success'); saveAppState();
+            });
+        }
+
+        function rejectRequest(id) {
+            let idx = appState.parentRequests.findIndex(r => r.id === id); if (idx === -1) return;
+            let r = appState.parentRequests[idx];
+            appState.database[r.user].logs.unshift({ date: getTimestamp(), message: `❌ Szülő elutasította: "${r.message}"` });
+            appState.parentRequests.splice(idx, 1); saveAppState();
+        }
+
+        function adminModify(key, op) {
+            let input = document.getElementById(`adm-input-${key}`); let v = parseInt(input.value);
+            if (isNaN(v) || v <= 0) return;
+            
+            openCustomPopup(op === 'add' ? "Indoklás a pont jóváíráshoz:" : "Indoklás a pont levonáshoz:", "Adj meg egy üzenetet vagy leírást a gyereknek (opcionális):", false, function(desc) {
+                let cleanDesc = desc.trim() !== "" ? ` - "${desc.trim()}"` : "";
+                if (op === 'minus') { 
+                    appState.database[key].score -= v; if (appState.database[key].score < 0) appState.database[key].score = 0;
+                    appState.database[key].logs.unshift({ date: getTimestamp(), message: `Szülői levonás: -${v} pont${cleanDesc}` }); 
+                } else { 
+                    appState.database[key].score += v;
+                    if (!appState.database[key].monthlyScore) appState.database[key].monthlyScore = 0;
+                    appState.database[key].monthlyScore += v;
+                    appState.database[key].logs.unshift({ date: getTimestamp(), message: `Szülői jóváírás: +${v} pont${cleanDesc}` }); 
+                    playBeep('success');
+                }
+                input.value = ""; saveAppState();
+            });
+        }
+
+        function adminQuickScoreWithDesc(key, score, label) {
+            openCustomPopup(`Megjegyzés hozzáfűzése:`, `Gyorsgomb [${label}] indoklása (opcionális):`, false, function(desc) {
+                let cleanDesc = desc.trim() !== "" ? ` - "${desc.trim()}"` : "";
+                appState.database[key].score += score;
+                if (appState.database[key].score < 0) appState.database[key].score = 0;
+                if (score > 0) {
+                    if (!appState.database[key].monthlyScore) appState.database[key].monthlyScore = 0;
+                    appState.database[key].monthlyScore += score;
+                }
+                appState.database[key].logs.unshift({ date: getTimestamp(), message: `Gyorsgomb [${label}]: ${score>=0?'+':''}${score} pont${cleanDesc}` });
+                if (score > 0) playBeep('success');
+                saveAppState();
+            });
+        }
+
+        function adminAddGradeWithDesc(key) {
+            let g = document.getElementById(`adm-grade-${key}`).value; let pts = gradeValues[g];
+            openCustomPopup(`Üzenet/Leírás a ${g}-es jegyhez:`, "Adj meg egy üzenetet vagy leírást (opcionális):", false, function(desc) {
+                let cleanDesc = desc.trim() !== "" ? ` - "${desc.trim()}"` : "";
+                appState.database[key].score += pts;
+                if (appState.database[key].score < 0) appState.database[key].score = 0;
+                if (pts > 0) {
+                    if (!appState.database[key].monthlyScore) appState.database[key].monthlyScore = 0;
+                    appState.database[key].monthlyScore += pts;
+                }
+                appState.database[key].logs.unshift({ 
+                    date: getTimestamp(), 
+                    message: `🎓 Osztályzat rögzítve: ${g}-es (${pts>=0?'+':''}${pts} pont)${cleanDesc}` 
+                });
+                if (pts > 0) playBeep('success');
+                saveAppState();
+            });
+        }
+
+        function resetAllData() { if (confirm("Biztosan mindent törölsz?")) { appState = JSON.parse(JSON.stringify(defaultData)); saveAppState(); closeAdmin(); } }
+
+        setInterval(loadAppState, 3000);
+        loadAppState();
+    </script>
+</body>
+</html>
